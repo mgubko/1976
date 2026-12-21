@@ -81,11 +81,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:#07050a;color:#f3e9d
 .eq s:nth-child(2){animation-delay:-.3s!important}.eq s:nth-child(3){animation-delay:-.6s!important}
 @keyframes eq{from{height:4px}to{height:20px}}
 
-#ctl{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:12px;height:40px;opacity:.0;transition:opacity .4s}
-body.on #ctl,#ctl.show{opacity:1}
-#ctl button{background:rgba(224,180,92,.12);border:1px solid rgba(224,180,92,.35);color:#e0b45c;border-radius:20px;width:64px;height:36px;font-size:18px;cursor:pointer}
-#ctl button:hover{background:rgba(224,180,92,.28)}
-#ctlTxt{font:14px/1 system-ui,sans-serif;letter-spacing:.12em;color:#b9a888;min-width:180px;text-align:center}
 #poem{margin-top:10px;padding:0 10px;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:30px;line-height:1.44;color:#f1e4cc;white-space:nowrap}
 #poem .st{margin-bottom:13px}
 #poem p{text-shadow:0 2px 12px rgba(0,0,0,.6)}
@@ -96,6 +91,34 @@ body.on #ctl,#ctl.show{opacity:1}
 .on #poem a.sel{animation:glow 2.4s ease-in-out infinite alternate}
 @keyframes glow{from{text-shadow:0 0 10px rgba(255,190,100,.5)}to{text-shadow:0 0 26px rgba(255,200,120,1)}}
 #poem .sig{margin-top:6px;text-align:right;font-size:22px;opacity:.75;color:#d9b777}
+
+/* touch / on-screen controls */
+#bar{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:flex;gap:4px;padding:6px 8px;
+  border-radius:22px;background:rgba(20,12,9,.78);border:1px solid rgba(255,214,150,.22);box-shadow:0 10px 36px rgba(0,0,0,.6);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .35s;user-select:none;-webkit-user-select:none}
+#bar.show{opacity:1;pointer-events:auto}
+@media (pointer:coarse){#bar{opacity:1;pointer-events:auto}}
+#bar button{width:56px;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:0;border-radius:14px;
+  color:#e8c987;font:10px/1 system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#bar button:active{background:rgba(224,180,92,.25)}
+#bar button:hover{background:rgba(224,180,92,.14)}
+#bar svg{width:26px;height:26px;fill:currentColor;display:block}
+#bar button.main{width:64px;color:#1a0f08;background:#e0a24a;margin:0 4px}
+#bar button.main:active,#bar button.main:hover{background:#f0b45c}
+#bPlay .i-pause{display:none}body.on #bPlay .i-play{display:none}body.on #bPlay .i-pause{display:block}
+#bar .sep{width:1px;margin:8px 4px;background:rgba(255,214,150,.2)}
+@media (max-width:430px){#bar{gap:0;padding:6px}#bar button{width:46px}#bar button.main{width:56px;margin:0 2px}#bar .sep{margin:8px 2px}}
+body.tap #cover{display:none}
+#wrap{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden}
+html.pm,html.pm body{overflow-x:hidden;overflow-y:auto;height:auto}
+html.pm #wrap{height:auto}
+html.pm #stage{left:0;top:0;width:720px;transform-origin:0 0}
+html.pm #tt{left:10px;top:14px;transform:scale(.68);transform-origin:0 0}
+html.pm #cap{left:30px;top:572px;width:660px}
+html.pm #cap h1{font-size:40px}
+html.pm #hint{display:none}
+html.pm #panel{left:10px;top:722px;width:700px;height:auto;padding-bottom:26px}
+html.pm #playerBox{width:100%}
 </style>
 </head>
 <body>
@@ -103,7 +126,7 @@ body.on #ctl,#ctl.show{opacity:1}
 <div class="bokeh" id="bokeh"></div>
 <div class="vig"></div>
 
-<div id="stage">
+<div id="wrap"><div id="stage">
   <!-- TURNTABLE -->
   <svg id="tt" viewBox="0 0 900 700" xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -207,7 +230,6 @@ body.on #ctl,#ctl.show{opacity:1}
       </div>
     </div>
     <div id="listen"><a id="listenLink" href="#" target="_blank" rel="noopener">Слушать на YouTube Music &#8599;</a></div>
-    <div id="ctl"><button id="bPrev" title="Предыдущая песня">&#9198;</button><span id="ctlTxt">&nbsp;</span><button id="bNext" title="Следующая песня">&#9197;</button></div>
     <div id="poem">
       <div class="st">
         <p><a data-i="1">Made in Europe</a>; <a data-i="2">Blue for You</a>:</p>
@@ -228,8 +250,17 @@ body.on #ctl,#ctl.show{opacity:1}
       <p class="sig">&mdash; <a data-i="9">For All We Know</a></p>
     </div>
   </div>
-</div>
+</div></div>
 
+<div id="bar">
+  <button id="bAlbPrev" title="Предыдущий альбом"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg>альбом</button>
+  <button id="bSongPrev" title="Предыдущая песня"><svg viewBox="0 0 24 24"><path d="M12 6v12L3 12zM21 6v12l-9-6z"/></svg><span id="lSongPrev">песня</span></button>
+  <button id="bPlay" class="main" title="Пауза / продолжить"><svg class="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+  <button id="bSongNext" title="Следующая песня"><svg viewBox="0 0 24 24"><path d="M12 6v12l9-6zM3 6v12l9-6z"/></svg><span id="lSongNext">песня</span></button>
+  <button id="bAlbNext" title="Следующий альбом"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg>альбом</button>
+  <span class="sep"></span>
+  <button id="bFull" title="На весь экран"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg>экран</button>
+</div>
 <script>
 /* ===== data ===== */
 var ALBUMS = [
@@ -261,7 +292,23 @@ var NS="http://www.w3.org/2000/svg";
 function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
 
 /* ===== stage scaling ===== */
-function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);$("stage").style.transform="translate(-50%,-50%) scale("+s+")"}
+var COARSE=matchMedia("(pointer:coarse)").matches;
+function fit(){
+  var st=$("stage"),de=document.documentElement,BH=COARSE?84:0;
+  var portrait=innerHeight>innerWidth*1.1;
+  de.classList.toggle("pm",portrait);
+  if(portrait){
+    var s=innerWidth/720;
+    st.style.transform="scale("+s+")";st.style.top="0";
+    st.style.height="1700px";
+    var H=(1700*s+BH+20)+"px";document.body.style.height=H;$("wrap").style.height=H;
+  }else{
+    var avail=innerHeight-BH,s2=Math.min(innerWidth/1920,avail/1080);
+    st.style.height="1080px";st.style.top=(avail/2)+"px";
+    st.style.transform="translate(-50%,-50%) scale("+s2+")";
+    document.body.style.height="";$("wrap").style.height="";
+  }
+}
 addEventListener("resize",fit);fit();
 
 /* ===== static graphics ===== */
@@ -319,7 +366,7 @@ var COVERS=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcG
 var ORDER=[1,2,4,3,5,7,0,6,8,9];
 function step(d){var p=ORDER.indexOf(cur);if(p<0)p=d>0?-1:0;select(ORDER[(p+d+ORDER.length)%ORDER.length])}
 var lastErr=0,cur=-1,srcIdx=0,player=null,ready=false,pending=false,apiTimer=null,trackTimer=null;
-var REST=97,ON0=117,SPAN=17,moving=false,ignorePauseUntil=0,playT=0,spinT=0,moveT=0;
+var tapT=0,REST=97,ON0=117,SPAN=17,moving=false,ignorePauseUntil=0,playT=0,spinT=0,moveT=0;
 
 /* --- record: constant 33 1/3 rpm once up to speed; smooth start/stop --- */
 var rate=0,rampRaf=0,recAnim=null;
@@ -385,15 +432,16 @@ function loadSource(){
     if(s.v)player.loadVideoById(s.v);
     else player.loadPlaylist({listType:"playlist",list:s.list});
     updCtl();
+    clearTimeout(tapT);tapT=setTimeout(function(){
+      try{var st=player.getPlayerState();if(cur>=0&&armDown()&&st!==1&&st!==3&&!$("fb").classList.contains("show")){
+        document.body.classList.add("tap");$("fbText").textContent="Нажмите \u25B6 в окошке, чтобы включить звук.";$("fbLink").href="https://www.youtube.com/results?search_query="+encodeURIComponent(ALBUMS[cur].a.replace(/ with Beck/,"")+" "+ALBUMS[cur].t+" full album");showOverlay("fb",true)}}catch(e){}
+    },4500);
   }catch(e){srcIdx++;loadSource()}
 }
 function pauseQuiet(){ignorePauseUntil=Date.now()+1200;try{player.pauseVideo()}catch(e){}}
 function updCtl(){
-  var al=ALBUMS[cur];if(!al)return;
   var l=isList();
-  $("ctlTxt").textContent=l?"ПЕСНЯ":"\u00B1 30 СЕК";
-  $("bPrev").title=l?"Предыдущая песня":"Назад 30 секунд";
-  $("bNext").title=l?"Следующая песня":"Вперёд 30 секунд";
+  $("lSongPrev").textContent=l?"песня":"\u221230 с";$("lSongNext").textContent=l?"песня":"+30 с";
 }
 
 /* next / previous song: arm slides to the song's position, music resumes after it arrives */
@@ -440,7 +488,7 @@ function select(i){
   var img=$("cover");img.src=COVERS[cur];img.alt=al.a+" \u2014 "+al.t;$("playerBox").classList.add("has");
   $("listenLink").href="https://music.youtube.com/search?q="+encodeURIComponent(al.a.replace(/ with Beck/,"")+" "+al.t);$("listen").classList.add("show");
   if(ready)pauseQuiet();
-  showOverlay("fb",false);
+  showOverlay("fb",false);document.body.classList.remove("tap");
   var wasDown=armDown();
   document.body.classList.add("on");
   if(wasDown){
@@ -460,7 +508,7 @@ function onYouTubeIframeAPIReady(){
     onReady:function(){ready=true;clearTimeout(apiTimer);if(pending){pending=false;loadSource()}},
     onStateChange:function(e){
       if(e.data===1){
-        showOverlay("fb",false);showOverlay("ph",false);
+        showOverlay("fb",false);showOverlay("ph",false);document.body.classList.remove("tap");
         trackArm();clearInterval(trackTimer);trackTimer=setInterval(trackArm,1000);
       }
       else if(e.data===2){
@@ -486,8 +534,17 @@ window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
 
 /* ===== poem links ===== */
 [].forEach.call(document.querySelectorAll("#poem a"),function(a){a.addEventListener("click",function(e){e.preventDefault();select(+a.dataset.i)})});
-$("bPrev").addEventListener("click",function(){skip(-1)});
-$("bNext").addEventListener("click",function(){skip(1)});
+$("bAlbPrev").addEventListener("click",function(){step(-1)});
+$("bAlbNext").addEventListener("click",function(){step(1)});
+$("bSongPrev").addEventListener("click",function(){skip(-1)});
+$("bSongNext").addEventListener("click",function(){skip(1)});
+$("bPlay").addEventListener("click",function(){if(cur<0){select(ORDER[0]);return}if(armDown())pauseAll();else resumeAll()});
+function toggleFull(){var d=document.documentElement;if(!document.fullscreenElement&&!document.webkitFullscreenElement){(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)}else{(document.exitFullscreen||document.webkitExitFullscreen||function(){}).call(document)}}
+$("bFull").addEventListener("click",toggleFull);
+if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$("bFull").style.display="none";
+/* on mouse/keyboard devices the bar appears on activity and fades away */
+var barT=0;function showBar(){var b=$("bar");b.classList.add("show");clearTimeout(barT);barT=setTimeout(function(){b.classList.remove("show")},3500)}
+["pointermove","pointerdown","keydown"].forEach(function(ev){addEventListener(ev,showBar,{passive:true})});
 
 /* ===== keyboard / remote ===== */
 addEventListener("keydown",function(e){
@@ -501,7 +558,7 @@ addEventListener("keydown",function(e){
   }
   else if(k==="n"||k==="N"||k==="PageDown"){skip(1)}
   else if(k==="p"||k==="P"||k==="PageUp"){skip(-1)}
-  else if(k==="f"||k==="F"){var d=document.documentElement;if(!document.fullscreenElement){(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)}else{document.exitFullscreen()}}
+  else if(k==="f"||k==="F"){toggleFull()}
 });
 </script>
 </body>
