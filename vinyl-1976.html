@@ -313,8 +313,9 @@ function setSpinning(on){
 function updateArm(){
   if(!player||!ready)return;
   try{
-    var d=player.getDuration(),t=player.getCurrentTime();
-    if(d>0){var k=Math.max(0,Math.min(1,t/d));document.body.style.setProperty("--armOn",(117+k*17)+"deg")}
+    var d=player.getDuration(),t=player.getCurrentTime(),n=1,ix=0;
+    if(isList()){var pl=player.getPlaylist();n=pl&&pl.length?pl.length:1;ix=Math.max(0,player.getPlaylistIndex())}
+    if(d>0){var k=Math.max(0,Math.min(1,(ix+t/d)/n));document.body.style.setProperty("--armOn",(117+k*17)+"deg")}
   }catch(e){}
 }
 function showOverlay(id,on){$(id).classList.toggle("show",!!on)}
@@ -377,9 +378,9 @@ function onYouTubeIframeAPIReady(){
   player=new YT.Player("yt",{width:"100%",height:"100%",playerVars:vars,events:{
     onReady:function(){ready=true;clearTimeout(apiTimer);if(pending){pending=false;loadSource()}},
     onStateChange:function(e){
-      if(e.data===1){setSpinning(true);showOverlay("fb",false);showOverlay("ph",false);clearInterval(armTimer);armTimer=setInterval(updateArm,1000)}
+      if(e.data===1){setSpinning(true);showOverlay("fb",false);showOverlay("ph",false);updateArm();clearInterval(armTimer);armTimer=setInterval(updateArm,500)}
       else if(e.data===2){setSpinning(false)}
-      else if(e.data===0){setSpinning(false);setTimeout(function(){step(1)},900)}
+      else if(e.data===0){document.body.style.setProperty("--armOn","134deg");setTimeout(function(){step(1)},900)}
     },
     onError:function(e){lastErr=e&&e.data;srcIdx++;loadSource()}
   }});
