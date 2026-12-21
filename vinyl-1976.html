@@ -312,7 +312,7 @@ function setCaption(al){
 /* ===== playback state ===== */
 var ORDER=[1,2,4,3,5,7,0,6,8,9];
 function step(d){var p=ORDER.indexOf(cur);if(p<0)p=d>0?-1:0;select(ORDER[(p+d+ORDER.length)%ORDER.length])}
-var cur=-1,srcIdx=0,player=null,ready=false,pending=false,apiTimer=null,armTimer=null;
+var lastErr=0,cur=-1,srcIdx=0,player=null,ready=false,pending=false,apiTimer=null,armTimer=null;
 function setSpinning(on){
   document.body.classList.toggle("on",on);
   target=on?200:(cur<0?40:0);
@@ -332,6 +332,7 @@ function showFallback(msg){
   $("fbText").textContent=msg||(isFile
     ?"YouTube не разрешает встраивать видео в страницу, открытую как локальный файл. Запустите страницу через локальный сервер (python -m http.server) или откройте альбом прямо на YouTube."
     :"Это видео не удаётся встроить. Откройте альбом прямо на YouTube.");
+  if(lastErr&&!msg)$("fbText").textContent+=" (код ошибки YouTube: "+lastErr+")";
   $("fbLink").href="https://www.youtube.com/results?search_query="+encodeURIComponent(al.a.replace(/ with Beck/,"")+" "+al.t+" full album");
   setSpinning(false);
 }
@@ -370,10 +371,10 @@ function select(i){
   document.body.style.setProperty("--armOn","117deg");
   setSpinning(true);
   if(ready){loadSource()}
-  else if(typeof YT==="undefined"||!YT.Player){
+  else{
     pending=true;showOverlay("ph",false);
-    clearTimeout(apiTimer);apiTimer=setTimeout(function(){if(!ready)showFallback("Не удаётся загрузить плеер YouTube. Проверьте подключение к интернету или откройте альбом прямо на YouTube.")},7000);
-  }else{pending=true}
+    clearTimeout(apiTimer);apiTimer=setTimeout(function(){if(!ready)showFallback("Плеер YouTube не отвечает. Возможно, YouTube заблокирован в этой сети или браузере. Откройте альбом прямо на YouTube.")},8000);
+  }
 }
 
 /* ===== YouTube IFrame API ===== */
@@ -387,7 +388,7 @@ function onYouTubeIframeAPIReady(){
       else if(e.data===2){setSpinning(false)}
       else if(e.data===0){setSpinning(false);setTimeout(function(){step(1)},900)}
     },
-    onError:function(){srcIdx++;loadSource()}
+    onError:function(e){lastErr=e&&e.data;srcIdx++;loadSource()}
   }});
 }
 window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
